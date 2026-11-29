@@ -124,43 +124,21 @@ public final class CommandTC implements CommandExecutor {
     private void outputSelection(Player player, SelectionStore.Selection selection) {
         World world = selection.getWorld();
         CoordinateRange range = selection.getRange();
-        List<BlockState> tiles = new ArrayList<BlockState>();
+        int tileCount = 0;
         for (Chunk chunk : world.getLoadedChunks()) {
             for (BlockState tile : chunk.getTileEntities()) {
                 if (range.contains(tile.getX(), tile.getY(), tile.getZ())) {
-                    tiles.add(tile);
+                    tileCount++;
                 }
             }
         }
-        tiles.sort((first, second) -> {
-            int xCompare = Integer.compare(first.getX(), second.getX());
-            if (xCompare != 0) {
-                return xCompare;
-            }
-            int yCompare = Integer.compare(first.getY(), second.getY());
-            if (yCompare != 0) {
-                return yCompare;
-            }
-            int zCompare = Integer.compare(first.getZ(), second.getZ());
-            return zCompare != 0 ? zCompare : first.getType().name().compareTo(second.getType().name());
-        });
 
         String header = "玩家 " + player.getName() + " 查询世界 " + world.getName() + " 选区 " + range
-                + "，TileEntity数量：" + tiles.size();
+                + "，TileEntity总数量：" + tileCount;
         plugin.getLogger().info(header);
-        player.sendMessage(prefix + ChatColor.AQUA + "====== 选区 TileEntity ======" + ChatColor.RESET);
+        player.sendMessage(prefix + ChatColor.AQUA + "====== 选区 TileEntity总数量 ======" + ChatColor.RESET);
         player.sendMessage(prefix + ChatColor.GRAY + "世界：" + world.getName() + " 范围：" + ChatColor.GREEN + range
-                + ChatColor.GRAY + " 数量：" + ChatColor.GOLD + tiles.size());
-        if (tiles.isEmpty()) {
-            plugin.getLogger().info("选区内没有找到 TileEntity。");
-            player.sendMessage(prefix + ChatColor.RED + "选区内没有找到 TileEntity。");
-            return;
-        }
-        for (BlockState tile : tiles) {
-            String line = tile.getType().name() + " [" + tile.getX() + ", " + tile.getY() + ", " + tile.getZ() + "]";
-            plugin.getLogger().info("  - " + line);
-            player.sendMessage(prefix + ChatColor.GRAY + "- " + ChatColor.YELLOW + line);
-        }
+                + ChatColor.GRAY + " TileEntity总数量：" + ChatColor.GOLD + tileCount);
     }
 
     private void sendUsage(CommandSender sender) {
