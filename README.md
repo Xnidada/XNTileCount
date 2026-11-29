@@ -16,7 +16,7 @@ XNTileCount 用于统计已加载区块中的 TileEntity，并支持按 XYZ 范�
 /xntc world 1-20 -100,50,-100~200,120,300
 ```
 
-第二个参数按区块内匹配到的 TileEntity 数量筛选。第三个参数是包含边界的 XYZ 盒状范围，格式为 `x1,y1,z1~x2,y2,z2`。提供 XYZ 范围后，数量筛选也只针对范围内的 TileEntity。
+第二个参数按区块内匹配到的 TileEntity 数量筛选。第三个参数是包含边界的 XYZ 盒状范围，格式为 `x1,y1,z1~x2,y2,z2`，两个对角点的坐标顺序可以任意。提供 XYZ 范围后，数量筛选也只针对范围内的 TileEntity。
 
 命令需要 `XNTileCount.admin` 权限，默认只授予管理员。插件只扫描已经加载的区块。
 

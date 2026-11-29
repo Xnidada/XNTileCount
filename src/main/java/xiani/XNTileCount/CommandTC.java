@@ -159,10 +159,13 @@ public final class CommandTC implements CommandExecutor {
             }
             int[] first = parsePoint(points[0]);
             int[] second = parsePoint(points[1]);
-            if (first[0] > second[0] || first[1] > second[1] || first[2] > second[2]) {
-                throw new IllegalArgumentException("XYZ范围的起点必须小于或等于终点");
-            }
-            return new CoordinateRange(first[0], first[1], first[2], second[0], second[1], second[2]);
+            return new CoordinateRange(
+                    Math.min(first[0], second[0]),
+                    Math.min(first[1], second[1]),
+                    Math.min(first[2], second[2]),
+                    Math.max(first[0], second[0]),
+                    Math.max(first[1], second[1]),
+                    Math.max(first[2], second[2]));
         }
 
         private static int[] parsePoint(String input) {
