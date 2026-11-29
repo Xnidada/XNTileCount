@@ -55,16 +55,16 @@ public final class CommandTC implements CommandExecutor {
             }
         }
 
-        Map<Chunk, List<BlockState>> matchedChunks = new HashMap<Chunk, List<BlockState>>();
+        Map<Chunk, Integer> matchedChunks = new HashMap<Chunk, Integer>();
         for (Chunk chunk : world.getLoadedChunks()) {
-            List<BlockState> matchedTiles = new ArrayList<BlockState>();
+            int matchedTileCount = 0;
             for (BlockState tile : chunk.getTileEntities()) {
                 if (coordinateRange == null || coordinateRange.contains(tile.getX(), tile.getY(), tile.getZ())) {
-                    matchedTiles.add(tile);
+                    matchedTileCount++;
                 }
             }
-            if (!matchedTiles.isEmpty() && isInTileRange(matchedTiles.size(), tileRanges)) {
-                matchedChunks.put(chunk, matchedTiles);
+            if (matchedTileCount > 0 && isInTileRange(matchedTileCount, tileRanges)) {
+                matchedChunks.put(chunk, matchedTileCount);
             }
         }
 
@@ -73,9 +73,9 @@ public final class CommandTC implements CommandExecutor {
             return true;
         }
 
-        List<Map.Entry<Chunk, List<BlockState>>> sorted = new ArrayList<Map.Entry<Chunk, List<BlockState>>>(matchedChunks.entrySet());
+        List<Map.Entry<Chunk, Integer>> sorted = new ArrayList<Map.Entry<Chunk, Integer>>(matchedChunks.entrySet());
         sorted.sort((first, second) -> {
-            int countCompare = Integer.compare(second.getValue().size(), first.getValue().size());
+            int countCompare = Integer.compare(second.getValue(), first.getValue());
             if (countCompare != 0) {
                 return countCompare;
             }
@@ -87,20 +87,13 @@ public final class CommandTC implements CommandExecutor {
         if (coordinateRange != null) {
             sender.sendMessage(prefix + ChatColor.GRAY + "XYZ筛选范围 " + ChatColor.GREEN + coordinateRange);
         }
-        for (Map.Entry<Chunk, List<BlockState>> entry : sorted) {
+        for (Map.Entry<Chunk, Integer> entry : sorted) {
             Chunk chunk = entry.getKey();
-            List<BlockState> tiles = entry.getValue();
             sender.sendMessage(prefix + ChatColor.GRAY + "区块 [" + ChatColor.GREEN + chunk.getX() + ChatColor.GRAY + ", "
                     + ChatColor.GREEN + chunk.getZ() + ChatColor.GRAY + "] XZ范围 ["
                     + (chunk.getX() * 16) + ".." + (chunk.getX() * 16 + 15) + ", "
                     + (chunk.getZ() * 16) + ".." + (chunk.getZ() * 16 + 15) + "] TileEntities: "
-                    + ChatColor.GOLD + tiles.size());
-            for (BlockState tile : tiles) {
-                sender.sendMessage(prefix + ChatColor.DARK_GRAY + "  - " + ChatColor.YELLOW + tile.getType().name()
-                        + ChatColor.GRAY + " [" + ChatColor.GREEN + tile.getX() + ChatColor.GRAY + ", "
-                        + ChatColor.GREEN + tile.getY() + ChatColor.GRAY + ", " + ChatColor.GREEN + tile.getZ()
-                        + ChatColor.GRAY + "]");
-            }
+                    + ChatColor.GOLD + entry.getValue());
         }
         return true;
     }

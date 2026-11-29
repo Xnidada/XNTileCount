@@ -1,6 +1,6 @@
 # XNTileCount
 
-XNTileCount 用于统计已加载区块中的 TileEntity，并输出每个 TileEntity 的类型与精确 XYZ 坐标。
+XNTileCount 用于统计已加载区块中的 TileEntity，并支持按 XYZ 范围筛选。
 
 ## 命令
 
