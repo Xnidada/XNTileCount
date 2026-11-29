@@ -112,11 +112,10 @@ public final class CommandTC implements CommandExecutor {
         }
         for (Map.Entry<Chunk, Integer> entry : sorted) {
             Chunk chunk = entry.getKey();
-            sender.sendMessage(prefix + ChatColor.GRAY + "区块 [" + ChatColor.GREEN + chunk.getX() + ChatColor.GRAY + ", "
-                    + ChatColor.GREEN + chunk.getZ() + ChatColor.GRAY + "] XZ范围 ["
-                    + (chunk.getX() * 16) + ".." + (chunk.getX() * 16 + 15) + ", "
-                    + (chunk.getZ() * 16) + ".." + (chunk.getZ() * 16 + 15) + "] TileEntities: "
-                    + ChatColor.GOLD + entry.getValue());
+            int centerX = chunk.getX() * 16 + 8;
+            int centerZ = chunk.getZ() * 16 + 8;
+            sender.sendMessage(prefix + ChatColor.GRAY + "区块中心坐标 [" + ChatColor.GREEN + centerX + ChatColor.GRAY + ", "
+                    + ChatColor.GREEN + centerZ + ChatColor.GRAY + "] TileEntities: " + ChatColor.GOLD + entry.getValue());
         }
         return true;
     }
