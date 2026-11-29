@@ -5,7 +5,7 @@ description: '统计已加载区块中的 TileEntity 数量并按 XYZ 范围筛�
 author: X_ni_dada
 commands:
   xntc:
-    description: '统计 TileEntity 数量'
+    description: '统计 TileEntity 数量或输出手持工具选择范围内的 TileEntity'
     usage: '/xntc <世界名> [Tile范围] [x,y,z范围]'
     permission: XNTileCount.admin
 permissions:

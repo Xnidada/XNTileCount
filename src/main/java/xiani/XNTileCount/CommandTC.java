@@ -14,10 +14,19 @@ import org.bukkit.block.BlockState;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CommandTC implements CommandExecutor {
     private static final Pattern COUNT_RANGE = Pattern.compile("(-?\\d+)\\s*-\\s*(-?\\d+)");
     private final String prefix = ChatColor.WHITE + "[" + ChatColor.AQUA + "XNTileCount" + ChatColor.WHITE + "] ";
+    private final JavaPlugin plugin;
+    private final SelectionStore selections;
+
+    public CommandTC(JavaPlugin plugin, SelectionStore selections) {
+        this.plugin = plugin;
+        this.selections = selections;
+    }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -25,7 +34,21 @@ public final class CommandTC implements CommandExecutor {
             sender.sendMessage(prefix + ChatColor.RED + "你没有权限执行此命令！");
             return true;
         }
-        if (args.length < 1 || args.length > 3) {
+        if (args.length == 0) {
+            if (!(sender instanceof Player)) {
+                sendUsage(sender);
+                return true;
+            }
+            Player player = (Player) sender;
+            SelectionStore.Selection selection = selections.get(player);
+            if (selection == null) {
+                sender.sendMessage(prefix + ChatColor.YELLOW + "请先手持 STONE_HOE 左键和右键选择两个点。");
+                return true;
+            }
+            outputSelection(player, selection);
+            return true;
+        }
+        if (args.length > 3) {
             sendUsage(sender);
             return true;
         }
@@ -98,6 +121,48 @@ public final class CommandTC implements CommandExecutor {
         return true;
     }
 
+    private void outputSelection(Player player, SelectionStore.Selection selection) {
+        World world = selection.getWorld();
+        CoordinateRange range = selection.getRange();
+        List<BlockState> tiles = new ArrayList<BlockState>();
+        for (Chunk chunk : world.getLoadedChunks()) {
+            for (BlockState tile : chunk.getTileEntities()) {
+                if (range.contains(tile.getX(), tile.getY(), tile.getZ())) {
+                    tiles.add(tile);
+                }
+            }
+        }
+        tiles.sort((first, second) -> {
+            int xCompare = Integer.compare(first.getX(), second.getX());
+            if (xCompare != 0) {
+                return xCompare;
+            }
+            int yCompare = Integer.compare(first.getY(), second.getY());
+            if (yCompare != 0) {
+                return yCompare;
+            }
+            int zCompare = Integer.compare(first.getZ(), second.getZ());
+            return zCompare != 0 ? zCompare : first.getType().name().compareTo(second.getType().name());
+        });
+
+        String header = "玩家 " + player.getName() + " 查询世界 " + world.getName() + " 选区 " + range
+                + "，TileEntity数量：" + tiles.size();
+        plugin.getLogger().info(header);
+        player.sendMessage(prefix + ChatColor.AQUA + "====== 选区 TileEntity ======" + ChatColor.RESET);
+        player.sendMessage(prefix + ChatColor.GRAY + "世界：" + world.getName() + " 范围：" + ChatColor.GREEN + range
+                + ChatColor.GRAY + " 数量：" + ChatColor.GOLD + tiles.size());
+        if (tiles.isEmpty()) {
+            plugin.getLogger().info("选区内没有找到 TileEntity。");
+            player.sendMessage(prefix + ChatColor.RED + "选区内没有找到 TileEntity。");
+            return;
+        }
+        for (BlockState tile : tiles) {
+            String line = tile.getType().name() + " [" + tile.getX() + ", " + tile.getY() + ", " + tile.getZ() + "]";
+            plugin.getLogger().info("  - " + line);
+            player.sendMessage(prefix + ChatColor.GRAY + "- " + ChatColor.YELLOW + line);
+        }
+    }
+
     private void sendUsage(CommandSender sender) {
         sender.sendMessage(prefix + ChatColor.YELLOW + "用法：/xntc <世界名> [Tile范围] [x,y,z范围]");
         sender.sendMessage(prefix + ChatColor.GRAY + "示例：/xntc world 100-500,800-1200 -100,50,-100~200,120,300");
@@ -133,60 +198,5 @@ public final class CommandTC implements CommandExecutor {
             }
         }
         return false;
-    }
-
-    private static final class CoordinateRange {
-        private final int minX;
-        private final int minY;
-        private final int minZ;
-        private final int maxX;
-        private final int maxY;
-        private final int maxZ;
-
-        private CoordinateRange(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-            this.minX = minX;
-            this.minY = minY;
-            this.minZ = minZ;
-            this.maxX = maxX;
-            this.maxY = maxY;
-            this.maxZ = maxZ;
-        }
-
-        private static CoordinateRange parse(String input) {
-            String[] points = input.trim().split("~", -1);
-            if (points.length != 2) {
-                throw new IllegalArgumentException("XYZ范围格式错误，应为：x1,y1,z1~x2,y2,z2");
-            }
-            int[] first = parsePoint(points[0]);
-            int[] second = parsePoint(points[1]);
-            return new CoordinateRange(
-                    Math.min(first[0], second[0]),
-                    Math.min(first[1], second[1]),
-                    Math.min(first[2], second[2]),
-                    Math.max(first[0], second[0]),
-                    Math.max(first[1], second[1]),
-                    Math.max(first[2], second[2]));
-        }
-
-        private static int[] parsePoint(String input) {
-            String[] values = input.trim().split(",", -1);
-            if (values.length != 3) {
-                throw new IllegalArgumentException("XYZ范围格式错误，应为：x1,y1,z1~x2,y2,z2");
-            }
-            try {
-                return new int[]{Integer.parseInt(values[0].trim()), Integer.parseInt(values[1].trim()), Integer.parseInt(values[2].trim())};
-            } catch (NumberFormatException exception) {
-                throw new IllegalArgumentException("XYZ范围必须全部使用整数坐标");
-            }
-        }
-
-        private boolean contains(int x, int y, int z) {
-            return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
-        }
-
-        @Override
-        public String toString() {
-            return "[" + minX + "," + minY + "," + minZ + "]~[" + maxX + "," + maxY + "," + maxZ + "]";
-        }
     }
 }
