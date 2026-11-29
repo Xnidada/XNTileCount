@@ -44,5 +44,6 @@ grep -q '^name: XNTileCount$' <("$UNZIP_BIN" -p "$OUTPUT_JAR" plugin.yml)
 grep -q '^author: X_ni_dada$' <("$UNZIP_BIN" -p "$OUTPUT_JAR" plugin.yml)
 "$JAVAP_BIN" -verbose -classpath "$OUTPUT_JAR" xiani.XNTileCount.Main | grep -q 'major version: 52'
 "$JAVAP_BIN" -classpath "$OUTPUT_JAR" xiani.XNTileCount.Main >/dev/null
+"$JAVAP_BIN" -classpath "$OUTPUT_JAR" -c xiani.XNTileCount.Main | grep -q '35740'
 
 echo "构建完成：$OUTPUT_JAR"

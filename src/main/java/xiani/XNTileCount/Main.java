@@ -17,7 +17,7 @@ public final class Main extends JavaPlugin {
             return;
         }
         command.setExecutor(new CommandTC());
-        metrics = new Metrics(this, 26798);
+        metrics = new Metrics(this, 35740);
         getLogger().info(prefix + ChatColor.GREEN + "插件已加载。");
     }
 
