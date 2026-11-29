@@ -1,0 +1,3 @@
+interface:
+  display_name: "XNTileCount 构建"
+  short_description: "使用本机 Java 8 工具离线构建 XNTileCount"
