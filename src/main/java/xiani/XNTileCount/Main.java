@@ -11,9 +11,9 @@ public final class Main extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        PluginCommand command = getCommand("tc");
+        PluginCommand command = getCommand("xntc");
         if (command == null) {
-            getLogger().severe("命令 tc 未在 plugin.yml 中注册，插件无法正常工作。");
+            getLogger().severe("命令 xntc 未在 plugin.yml 中注册，插件无法正常工作。");
             return;
         }
         command.setExecutor(new CommandTC());

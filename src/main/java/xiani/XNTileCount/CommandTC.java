@@ -106,8 +106,8 @@ public final class CommandTC implements CommandExecutor {
     }
 
     private void sendUsage(CommandSender sender) {
-        sender.sendMessage(prefix + ChatColor.YELLOW + "用法：/tc <世界名> [Tile范围] [x,y,z范围]");
-        sender.sendMessage(prefix + ChatColor.GRAY + "示例：/tc world 100-500,800-1200 -100,50,-100~200,120,300");
+        sender.sendMessage(prefix + ChatColor.YELLOW + "用法：/xntc <世界名> [Tile范围] [x,y,z范围]");
+        sender.sendMessage(prefix + ChatColor.GRAY + "示例：/xntc world 100-500,800-1200 -100,50,-100~200,120,300");
     }
 
     private List<int[]> parseTileRanges(String input) {

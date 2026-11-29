@@ -4,9 +4,9 @@ main: xiani.XNTileCount.Main
 description: '统计已加载区块中的 TileEntity 数量和精确 XYZ 坐标'
 author: X_ni_dada
 commands:
-  tc:
+  xntc:
     description: '统计 TileEntity 数量和坐标'
-    usage: '/tc <世界名> [Tile范围] [x,y,z范围]'
+    usage: '/xntc <世界名> [Tile范围] [x,y,z范围]'
     permission: XNTileCount.admin
 permissions:
   XNTileCount.admin:
